@@ -27,7 +27,7 @@ flowchart LR
 
 | Category | Rules Covered |
 | --- | --- |
-| **API keys & tokens** | GitHub (`ghp_`, `github_pat_`), OpenAI (`sk-`, `sk-proj-`), Anthropic (`sk-ant-`), AWS (`AKIA`, `ASIA`), Google (`AIza`), Stripe (`sk_live_`, `rk_live_`), Slack (`xox*`), JWTs, Private Key blocks, DB URIs, Bearer tokens |
+| **API keys & tokens** | GitHub (`ghp_`, `github_pat_`), OpenAI (`sk-`, `sk-proj-`), Anthropic (`sk-ant-`), AWS (`AKIA`, `ASIA`), Google (`AIza`), Stripe (`sk_live_`, `rk_live_`), Slack (`xox*`), Hugging Face (`hf_`), Groq (`gsk_`), SendGrid (`SG.`), JWTs, Private Key blocks, DB URIs, Bearer tokens |
 | **High-entropy secrets** | Shannon entropy (`H >= 3.6`) check on `SECRET`, `TOKEN`, `KEY`, `PASSWORD`, `AUTH`, and `CRED` assignments |
 | **PII & network** | Email addresses, IPv4 addresses, and Luhn-validated payment card numbers |
 | **Unicode & prompt injection** | Zero-width spaces (`U+200B`), BiDi override controls (`U+202E`), instruction override phrases, and prompt/key exfiltration attempts |

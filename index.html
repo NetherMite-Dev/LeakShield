@@ -404,6 +404,7 @@
         <button type="button" id="btnSampleEnv">Sample: .env + Trace</button>
         <button type="button" id="btnSampleCurl">Sample: cURL + JWT</button>
         <button type="button" id="btnSampleInjection">Sample: Injection</button>
+        <button type="button" id="btnExportJson">Export JSON</button>
         <button type="button" id="btnCopySafe" class="primary">Copy Redacted</button>
         <a class="btn" href="https://github.com/NetherMite-Dev/LeakShield" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
@@ -511,7 +512,10 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
         { id: 'STRIPE_KEY', label: 'Stripe Secret Key', sev: 'high', re: /\b(?:sk|rk)_(?:live|test)_[0-9A-Za-z]{20,}\b/g },
         { id: 'SLACK_TOKEN', label: 'Slack Token', sev: 'high', re: /\bxox[baprs]-[0-9A-Za-z-]{18,}\b/g },
         { id: 'JWT_TOKEN', label: 'JSON Web Token (JWT)', sev: 'high', re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{10,}\b/g },
-        { id: 'DB_URI', label: 'Database Connection URI', sev: 'high', re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^\s'"`<>]+/gi },
+        { id: 'HF_TOKEN', label: 'Hugging Face Token', sev: 'high', re: /\bhf_[A-Za-z0-9]{20,}\b/g },
+        { id: 'GROQ_KEY', label: 'Groq API Key', sev: 'high', re: /\bgsk_[A-Za-z0-9]{24,}\b/g },
+        { id: 'SENDGRID_KEY', label: 'SendGrid API Key', sev: 'high', re: /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{20,}\b/g },
+        { id: 'DB_URI', label: 'Database Connection URI', sev: 'high', re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^\s'"`<>,;)]+/gi },
         { id: 'BEARER_TOKEN', label: 'Bearer Auth Token', sev: 'high', re: /\bBearer\s+[A-Za-z0-9._~+/=-]{20,}\b/g }
       ];
 
@@ -557,6 +561,7 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
       };
 
       let lastRedactedText = '';
+      let lastFindings = [];
       let currentVault = new Map();
 
       function esc(str) {
@@ -734,6 +739,7 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
       function render() {
         const res = scanAndRedact(elRaw.value);
         lastRedactedText = res.out;
+        lastFindings = res.findings;
         currentVault = res.vault;
 
         const nSec = res.findings.filter(f => f.category === 'secret').length;
@@ -829,6 +835,30 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
           : 'No matching placeholders from the active vault were found in the pasted text.';
       }
 
+      function exportJsonReport() {
+        const report = {
+          tool: 'LeakShield',
+          generatedAt: new Date().toISOString(),
+          findingsCount: lastFindings.length,
+          vaultEntries: currentVault.size,
+          findings: lastFindings.map(f => ({
+            category: f.category,
+            severity: f.sev,
+            rule: f.rule,
+            label: f.label,
+            maskedPreview: f.preview,
+            replacement: f.replacement
+          }))
+        };
+        const blob = new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'leakshield-report.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
       Object.keys(tabs).forEach(k => tabs[k].btn.addEventListener('click', () => setTab(k)));
       Object.values(opts).forEach(cb => cb.addEventListener('change', render));
 
@@ -837,6 +867,7 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
       document.getElementById('btnSampleCurl').addEventListener('click', () => { elRaw.value = SAMPLE_CURL; render(); });
       document.getElementById('btnSampleInjection').addEventListener('click', () => { elRaw.value = SAMPLE_INJECTION; setTab('findings'); render(); });
       document.getElementById('btnClear').addEventListener('click', () => { elRaw.value = ''; render(); });
+      document.getElementById('btnExportJson').addEventListener('click', exportJsonReport);
       btnCopySafe.addEventListener('click', () => copyText(lastRedactedText, btnCopySafe, 'Copy Redacted'));
       document.getElementById('btnRestore').addEventListener('click', restoreOriginals);
       btnCopyRestored.addEventListener('click', () => copyText(elRestore.value, btnCopyRestored, 'Copy Restored'));

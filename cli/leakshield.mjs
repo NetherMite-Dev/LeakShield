@@ -18,7 +18,10 @@ const SECRET_RULES = [
   { id: 'STRIPE_KEY', re: /\b(?:sk|rk)_(?:live|test)_[0-9A-Za-z]{20,}\b/g },
   { id: 'SLACK_TOKEN', re: /\bxox[baprs]-[0-9A-Za-z-]{18,}\b/g },
   { id: 'JWT_TOKEN', re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{10,}\b/g },
-  { id: 'DB_URI', re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^\s'"`<>]+/gi },
+  { id: 'HF_TOKEN', re: /\bhf_[A-Za-z0-9]{20,}\b/g },
+  { id: 'GROQ_KEY', re: /\bgsk_[A-Za-z0-9]{24,}\b/g },
+  { id: 'SENDGRID_KEY', re: /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{20,}\b/g },
+  { id: 'DB_URI', re: /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^\s'"`<>,;)]+/gi },
   { id: 'BEARER_TOKEN', re: /\bBearer\s+[A-Za-z0-9._~+/=-]{20,}\b/g }
 ];
 
