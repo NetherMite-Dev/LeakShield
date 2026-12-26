@@ -80,7 +80,13 @@ const args = process.argv.slice(2);
 const flags = new Set(args.filter(a => a.startsWith('--')));
 const fileArg = args.find(a => !a.startsWith('--'));
 
-const input = fileArg ? fs.readFileSync(fileArg, 'utf8') : fs.readFileSync(0, 'utf8');
+let input;
+try {
+  input = fileArg ? fs.readFileSync(fileArg, 'utf8') : fs.readFileSync(0, 'utf8');
+} catch (err) {
+  process.stderr.write(`LeakShield: unable to read ${fileArg || 'stdin'} (${err.code || err.message}).\n`);
+  process.exit(2);
+}
 const { out, findings } = scanText(input);
 
 if (flags.has('--json')) {

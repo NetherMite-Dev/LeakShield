@@ -9,7 +9,7 @@
 
 ## Why it exists
 
-Developers paste `.env` files, stack traces, cURL commands, and untrusted web text into AI assistants and issue trackers every day. **LeakShield** runs locally in your browser or terminal with zero network calls, zero CDN scripts, and zero backend storage so you can scrub credentials before pasting, spot hidden Trojan Unicode or prompt-injection payloads, and restore your original values locally when your assistant sends back the fixed config.
+Developers paste `.env` files, stack traces, cURL commands, and untrusted web text into AI assistants and issue trackers every day. **LeakShield** runs locally in your browser or terminal with zero network calls, zero CDN scripts, and zero backend storage. Scrub credentials before pasting, spot hidden Trojan Unicode or prompt-injection payloads, and restore original values locally when your assistant returns the fixed config.
 
 ```mermaid
 flowchart LR

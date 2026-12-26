@@ -97,6 +97,10 @@
       color: var(--muted);
     }
 
+    #scanTime {
+      font-variant-numeric: tabular-nums;
+    }
+
     .btns {
       display: flex;
       flex-wrap: wrap;
@@ -108,7 +112,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-height: 34px;
+      min-height: 36px;
       padding: 6px 12px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-strong);
@@ -378,7 +382,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -526,6 +534,12 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
       const elVault = document.getElementById('panelVault');
       const elRestore = document.getElementById('restoreInput');
       const elRestoreStatus = document.getElementById('restoreStatus');
+      const elKpiSecrets = document.getElementById('kpiSecrets');
+      const elKpiPii = document.getElementById('kpiPii');
+      const elKpiInject = document.getElementById('kpiInject');
+      const elKpiVault = document.getElementById('kpiVault');
+      const elKpiStatus = document.getElementById('kpiStatus');
+      const elScanTime = document.getElementById('scanTime');
       const btnCopySafe = document.getElementById('btnCopySafe');
       const btnCopyRestored = document.getElementById('btnCopyRestored');
       const tabs = {
@@ -727,27 +741,26 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
         const nInj = res.findings.filter(f => f.category === 'injection').length;
         const total = res.findings.length;
 
-        document.getElementById('kpiSecrets').textContent = String(nSec);
-        document.getElementById('kpiPii').textContent = String(nPii);
-        document.getElementById('kpiInject').textContent = String(nInj);
-        document.getElementById('kpiVault').textContent = String(res.vault.size);
+        elKpiSecrets.textContent = String(nSec);
+        elKpiPii.textContent = String(nPii);
+        elKpiInject.textContent = String(nInj);
+        elKpiVault.textContent = String(res.vault.size);
 
-        const kpiStatus = document.getElementById('kpiStatus');
         if (!elRaw.value.trim()) {
-          kpiStatus.textContent = 'Idle';
-          kpiStatus.className = 'kpi-val';
+          elKpiStatus.textContent = 'Idle';
+          elKpiStatus.className = 'kpi-val';
         } else if (nSec > 0 || nInj > 0) {
-          kpiStatus.textContent = 'Blocked';
-          kpiStatus.className = 'kpi-val val-danger';
+          elKpiStatus.textContent = 'Blocked';
+          elKpiStatus.className = 'kpi-val val-danger';
         } else if (nPii > 0) {
-          kpiStatus.textContent = 'Scrubbed';
-          kpiStatus.className = 'kpi-val val-accent';
+          elKpiStatus.textContent = 'Scrubbed';
+          elKpiStatus.className = 'kpi-val val-accent';
         } else {
-          kpiStatus.textContent = 'Clean';
-          kpiStatus.className = 'kpi-val val-ok';
+          elKpiStatus.textContent = 'Clean';
+          elKpiStatus.className = 'kpi-val val-ok';
         }
 
-        document.getElementById('scanTime').textContent = `${res.elapsed.toFixed(1)} ms`;
+        elScanTime.textContent = `${res.elapsed.toFixed(1)} ms`;
 
         if (!res.out) {
           elSafe.innerHTML = '<span class="sub">Redacted output appears here as you type.</span>';
@@ -781,10 +794,18 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
       }
 
       function copyText(text, btn, defaultLabel) {
-        if (!navigator.clipboard || !text) return;
+        if (!text) return;
+        if (!navigator.clipboard) {
+          btn.textContent = 'Copy unavailable';
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1400);
+          return;
+        }
         navigator.clipboard.writeText(text).then(() => {
           btn.textContent = 'Copied';
           setTimeout(() => { btn.textContent = defaultLabel; }, 1200);
+        }).catch(() => {
+          btn.textContent = 'Copy failed';
+          setTimeout(() => { btn.textContent = defaultLabel; }, 1400);
         });
       }
 
@@ -796,10 +817,10 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
         }
         let replaced = 0;
         currentVault.forEach((orig, ph) => {
-          if (text.includes(ph)) {
-            const count = text.split(ph).length - 1;
-            replaced += count;
-            text = text.split(ph).join(orig);
+          const parts = text.split(ph);
+          if (parts.length > 1) {
+            replaced += parts.length - 1;
+            text = parts.join(orig);
           }
         });
         elRestore.value = text;
