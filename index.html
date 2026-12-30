@@ -9,13 +9,17 @@
       --bg: #0c0f14;
       --surface: #131820;
       --surface-raised: #1a212c;
+      --surface-hover: #232c3b;
       --surface-inset: #090c10;
       --border: rgba(226, 232, 240, 0.11);
       --border-strong: rgba(226, 232, 240, 0.22);
       --text: #e6ecf4;
+      --text-strong: #f8fafc;
+      --text-soft: #cbd5e1;
       --muted: #8b96a7;
       --accent: #f59e0b;
       --accent-hover: #fbbf24;
+      --accent-ink: #1c1304;
       --accent-soft: rgba(245, 158, 11, 0.14);
       --accent-text: #fde68a;
       --danger: #ef4444;
@@ -89,7 +93,7 @@
       font-weight: 700;
       letter-spacing: -0.015em;
       line-height: 1.2;
-      color: #f8fafc;
+      color: var(--text-strong);
     }
 
     .sub {
@@ -128,7 +132,7 @@
 
     button:hover,
     a.btn:hover {
-      background: #232c3b;
+      background: var(--surface-hover);
       border-color: rgba(226, 232, 240, 0.36);
     }
 
@@ -142,7 +146,7 @@
 
     button.primary {
       background: var(--accent);
-      color: #1c1304;
+      color: var(--accent-ink);
       border-color: var(--accent);
       font-weight: 600;
     }
@@ -186,7 +190,7 @@
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
       margin-top: 4px;
-      color: #f8fafc;
+      color: var(--text-strong);
     }
 
     .val-danger { color: var(--danger-text); }
@@ -199,13 +203,15 @@
       align-items: center;
       gap: 14px;
       font-size: 12.5px;
-      color: #cbd5e1;
+      color: var(--text-soft);
     }
 
     .toggle-label {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-height: 36px;
+      padding: 4px 2px;
       cursor: pointer;
       user-select: none;
     }
@@ -225,7 +231,7 @@
     .section-title {
       font-size: 13.5px;
       font-weight: 600;
-      color: #f8fafc;
+      color: var(--text-strong);
     }
 
     textarea {
@@ -317,7 +323,7 @@
       margin-top: 6px;
       font-family: var(--mono);
       font-size: 11.5px;
-      color: #cbd5e1;
+      color: var(--text-soft);
       background: rgba(9, 12, 16, 0.65);
       padding: 5px 8px;
       border-radius: var(--radius-sm);
@@ -367,7 +373,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 4px;
       background: var(--surface-raised);
-      color: #cbd5e1;
+      color: var(--text-soft);
     }
 
     @media (max-width: 960px) {
@@ -565,7 +571,7 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
       let currentVault = new Map();
 
       function esc(str) {
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
       function shannonEntropy(str) {
@@ -661,12 +667,12 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
           }
         }
 
-        if (opts.secrets.checked) {
-          for (const rule of SECRET_RULES) {
+        function applyRuleSet(rules, category) {
+          for (const rule of rules) {
             out = out.replace(rule.re, (match) => {
               const ph = getPlaceholder(rule.id, match);
               findings.push({
-                category: 'secret',
+                category,
                 sev: rule.sev,
                 rule: rule.id,
                 label: rule.label,
@@ -677,6 +683,8 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
             });
           }
         }
+
+        if (opts.secrets.checked) applyRuleSet(SECRET_RULES, 'secret');
 
         if (opts.entropy.checked) {
           out = out.replace(/(\b[A-Z0-9_]*(?:SECRET|TOKEN|KEY|PASSWORD|PASS|AUTH|CRED)[A-Z0-9_]*\s*[=:]\s*['"]?)([A-Za-z0-9+/_-]{18,})(['"]?)/gi, (full, pre, val, post) => {
@@ -699,20 +707,7 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
         }
 
         if (opts.pii.checked) {
-          for (const rule of PII_RULES) {
-            out = out.replace(rule.re, (match) => {
-              const ph = getPlaceholder(rule.id, match);
-              findings.push({
-                category: 'pii',
-                sev: rule.sev,
-                rule: rule.id,
-                label: rule.label,
-                preview: maskPreview(match),
-                replacement: ph
-              });
-              return ph;
-            });
-          }
+          applyRuleSet(PII_RULES, 'pii');
 
           out = out.replace(/\b(?:\d[ -]*?){13,16}\b/g, (match) => {
             const digits = match.replace(/\D/g, '');
@@ -856,10 +851,20 @@ Error: ECONNREFUSED 192.168.14.88:6379 at RedisClient.connect (/app/queue.js:44:
         a.href = url;
         a.download = 'leakshield-report.json';
         a.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
-      Object.keys(tabs).forEach(k => tabs[k].btn.addEventListener('click', () => setTab(k)));
+      const tabKeys = Object.keys(tabs);
+      tabKeys.forEach((k, idx) => {
+        tabs[k].btn.addEventListener('click', () => setTab(k));
+        tabs[k].btn.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          const next = tabKeys[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabKeys.length) % tabKeys.length];
+          setTab(next);
+          tabs[next].btn.focus();
+        });
+      });
       Object.values(opts).forEach(cb => cb.addEventListener('change', render));
 
       elRaw.addEventListener('input', render);

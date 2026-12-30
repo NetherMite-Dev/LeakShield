@@ -80,8 +80,12 @@ function scanText(input) {
 }
 
 const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) {
+  process.stdout.write('Usage: node cli/leakshield.mjs [file] [--redact] [--json] [--fail-on-find]\n');
+  process.exit(0);
+}
 const flags = new Set(args.filter(a => a.startsWith('--')));
-const fileArg = args.find(a => !a.startsWith('--'));
+const fileArg = args.find(a => !a.startsWith('-'));
 
 let input;
 try {

@@ -9,7 +9,7 @@
 
 ## Why it exists
 
-Developers paste `.env` files, stack traces, cURL commands, and untrusted web text into AI assistants and issue trackers every day. **LeakShield** runs locally in your browser or terminal with zero network calls, zero CDN scripts, and zero backend storage. Scrub credentials before pasting, spot hidden Trojan Unicode or prompt-injection payloads, and restore original values locally when your assistant returns the fixed config.
+Developers paste `.env` files, stack traces, cURL commands, and untrusted web text into AI assistants and issue trackers every day. **LeakShield** runs locally in your browser or terminal with no network requests or backend storage. Scrub credentials before pasting, spot hidden Trojan Unicode or prompt-injection payloads, and restore original values locally when your assistant returns the fixed config.
 
 ```mermaid
 flowchart LR
@@ -37,7 +37,7 @@ flowchart LR
 
 ### 1. Browser app (zero build, zero CDN)
 
-Open **[https://nethermite-dev.github.io/LeakShield/](https://nethermite-dev.github.io/LeakShield/)** *(enable GitHub Pages on `main` / root)* or run locally:
+Open **[https://nethermite-dev.github.io/LeakShield/](https://nethermite-dev.github.io/LeakShield/)** or run locally:
 
 ```bash
 git clone https://github.com/NetherMite-Dev/LeakShield.git
