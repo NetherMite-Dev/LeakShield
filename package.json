@@ -1,0 +1,27 @@
+{
+  "name": "leakshield",
+  "version": "1.2.0",
+  "description": "100% offline secret, API key, JWT, PII, and prompt-injection scrubber with reversible local placeholders and a zero-dependency Node.js CLI.",
+  "type": "module",
+  "bin": {
+    "leakshield": "./cli/leakshield.mjs"
+  },
+  "scripts": {
+    "check": "node --check cli/leakshield.mjs && node --check tests/leakshield.test.mjs",
+    "test": "node --test tests/leakshield.test.mjs"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "keywords": [
+    "secret-scanner",
+    "pii-redaction",
+    "prompt-injection",
+    "offline",
+    "security",
+    "cli",
+    "zero-dependency"
+  ],
+  "author": "NetherMite-Dev",
+  "license": "MIT"
+}

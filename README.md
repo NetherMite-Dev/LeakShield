@@ -27,17 +27,17 @@ flowchart LR
 
 | Category | Rules Covered |
 | --- | --- |
-| **API keys & tokens** | GitHub (`ghp_`, `github_pat_`), OpenAI (`sk-`, `sk-proj-`), Anthropic (`sk-ant-`), AWS (`AKIA`, `ASIA`), Google (`AIza`), Stripe (`sk_live_`, `rk_live_`), Slack (`xox*`), Hugging Face (`hf_`), Groq (`gsk_`), SendGrid (`SG.`), JWTs, Private Key blocks, DB URIs, Bearer tokens |
+| **API keys & tokens** | GitHub (`ghp_`, `github_pat_`), Anthropic (`sk-ant-`), OpenAI (`sk-`, `sk-proj-`), AWS (`AKIA`, `ASIA`), Google (`AIza`), Stripe (`sk_live_`, `rk_live_`), Slack (`xox*`), Hugging Face (`hf_`), Groq (`gsk_`), SendGrid (`SG.`), JWTs, Private Key blocks, DB URIs, Bearer tokens |
 | **High-entropy secrets** | Shannon entropy (`H >= 3.6`) check on `SECRET`, `TOKEN`, `KEY`, `PASSWORD`, `AUTH`, and `CRED` assignments |
 | **PII & network** | Email addresses, IPv4 addresses, and Luhn-validated payment card numbers |
 | **Unicode & prompt injection** | Zero-width spaces (`U+200B`), BiDi override controls (`U+202E`), instruction override phrases, and prompt/key exfiltration attempts |
-| **Reversible vault** | Deterministic placeholders (`<GITHUB_TOKEN_1>`, `<AWS_ACCESS_KEY_1>`) kept in tab memory for 1-click restoration |
+| **Reversible vault** | Deterministic placeholders (`<GITHUB_TOKEN_1>`, `<ANTHROPIC_KEY_1>`) kept in tab memory for 1-click restoration |
 
 ## Quick start
 
 ### 1. Browser app (zero build, zero CDN)
 
-Open **[https://nethermite-dev.github.io/LeakShield/](https://nethermite-dev.github.io/LeakShield/)** or run locally:
+Open **[https://nethermite-dev.github.io/LeakShield/](https://nethermite-dev.github.io/LeakShield/)** or run locally. Paste text or drag-and-drop any `.env`, `.log`, `.txt`, or config file directly into the editor:
 
 ```bash
 git clone https://github.com/NetherMite-Dev/LeakShield.git
@@ -52,12 +52,23 @@ python3 -m http.server 8080
 # Scan a file and exit 1 if any secret or hidden Unicode control is found
 node cli/leakshield.mjs .env --fail-on-find
 
-# Redact from stdin to stdout
-cat debug.log | node cli/leakshield.mjs --redact > debug.safe.log
+# Redact secrets and PII from stdin to stdout
+cat debug.log | node cli/leakshield.mjs --redact --pii > debug.safe.log
 
-# Machine-readable JSON audit report
-node cli/leakshield.mjs config.txt --json
+# Full JSON audit (secrets + Unicode + PII + prompt-injection rules)
+node cli/leakshield.mjs config.txt --all --json
 ```
+
+## Tests
+
+```bash
+npm run check
+npm test
+```
+
+## AI agent skill
+
+Copy [`SKILL.md`](SKILL.md) into your coding agent's skills directory to run LeakShield redaction checks automatically before sharing logs or configs.
 
 ## Keyboard shortcuts
 
